@@ -34,3 +34,17 @@ jobs:
           name: fnsync-linux-amd64
           path: dist/fnsync
           if-no-files-found: error
+      - name: Download verified fnpack
+        run: |
+          curl -fL --retry 3 -o /tmp/fnpack https://static2.fnnas.com/fnpack/fnpack-1.3.3-linux-amd64
+          echo '1464d6aa9b995ebecb263c5ec60f0f4a7cbf45e0ce887836755fd65abd647d1e  /tmp/fnpack' | sha256sum -c -
+          sudo install -m 755 /tmp/fnpack /usr/local/bin/fnpack
+      - name: Package native FPK
+        run: bash scripts/build-fpk.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FnSync-fnos-x86_64
+          path: |
+            dist/*.fpk
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
